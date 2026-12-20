@@ -248,6 +248,29 @@
   transform-origin: center;
 }
 
+/* Scroll reveal: script marks below-the-fold elements "pending", then "shown" on entry. */
+[data-reveal] {
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* Drifts with the pointer; --px / --py come from the hero, --shift is the distance. */
+@utility parallax {
+  translate: calc(var(--px, 0) * var(--shift, 0px)) calc(var(--py, 0) * var(--shift, 0px));
+  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@utility parallax-x {
+  translate: calc(var(--px, 0) * var(--shift, 0px)) 0;
+  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

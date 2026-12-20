@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_CONTENT, parseContent, safeHref, withUniqueSlugs } from "@/lib/content";
+import { DEFAULT_CONTENT, parseContent, safeHref, telHref, withUniqueSlugs } from "@/lib/content";
 
 describe("site content", () => {
-  it("keeps the monogram with spaces around the period", () => {
-    expect(DEFAULT_CONTENT.personal.monogram).toBe("A . C");
+  it("shows the monogram as A.C.", () => {
+    expect(DEFAULT_CONTENT.personal.monogram).toBe("A.C.");
+  });
+
+  it("turns a phone number into a dialable link and ignores non-numbers", () => {
+    expect(telHref("+91 9506411839")).toBe("tel:+919506411839");
+    expect(telHref("call me")).toBe("");
   });
 
   it("gives projects with the same title different web addresses", () => {

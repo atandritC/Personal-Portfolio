@@ -1,8 +1,30 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, FileText, Github, Linkedin, Mail, User } from "lucide-react";
-import type { ReactNode } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  FileText,
+  Github,
+  Linkedin,
+  Mail,
+  Phone,
+  User,
+} from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 
-import { fullName, safeHref, visibleSkills, type Project, type SiteContent } from "@/lib/content";
+import {
+  CATEGORIES,
+  CATEGORY_TABS,
+  fullName,
+  safeHref,
+  telHref,
+  visibleSkills,
+  type Category,
+  type Project,
+  type SiteContent,
+} from "@/lib/content";
+
+import { ContactForm } from "./ContactForm";
+import { PointerTracker, ScrollProgress, usePointerParallax, useReveal } from "./effects";
 
 import { SiteHeader, Starburst } from "./SiteHeader";
 
@@ -15,15 +37,19 @@ type Props = {
 
 export function HomeView({ content, preview = false, onOpenProject }: Props) {
   const { sections } = content;
+  const root = useRef<HTMLDivElement>(null);
+  useReveal(root);
   return (
-    <div id="top" className="min-h-screen bg-background text-foreground">
+    <div ref={root} id="top" className="min-h-screen bg-background text-foreground">
+      <ScrollProgress />
+      <PointerTracker />
       <SiteHeader content={content} preview={preview} />
       <main>
         <Hero content={content} />
         {sections.work && <Work content={content} onOpenProject={onOpenProject} />}
         {sections.experience && <Experience content={content} />}
         {(sections.about || sections.skills || sections.philosophy) && <About content={content} />}
-        {sections.contact && <Contact content={content} />}
+        {sections.contact && <Contact content={content} preview={preview} />}
       </main>
       <SiteFooter content={content} />
     </div>
@@ -34,10 +60,15 @@ function Hero({ content }: { content: SiteContent }) {
   const { personal } = content;
   const resume = safeHref(personal.resumeUrl);
   const portrait = safeHref(personal.portraitUrl);
+  const stage = useRef<HTMLElement>(null);
+  usePointerParallax(stage);
 
   return (
-    <section className="shell @container relative overflow-x-clip pt-5 sm:pt-7">
-      <p aria-hidden="true" className="hero-title animate-rise select-none text-foreground">
+    <section ref={stage} className="shell @container relative overflow-x-clip pt-5 sm:pt-7">
+      <p
+        aria-hidden="true"
+        className="hero-title parallax animate-rise select-none text-foreground [--shift:-6px]"
+      >
         <span className="block sm:inline">Port</span>
         <span className="block sm:inline">
           folio<span className="text-terracotta">.</span>
@@ -90,7 +121,7 @@ function Hero({ content }: { content: SiteContent }) {
         <div className="relative order-1 mx-auto -mt-[5cqw] w-full max-w-md sm:-mt-[7cqw] lg:order-2 lg:-mt-[13.5cqw] lg:max-w-none">
           <div className="relative aspect-[1/0.94]">
             <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-              <div className="absolute bottom-[2%] left-1/2 aspect-square w-[82%] -translate-x-1/2 rounded-full bg-terracotta" />
+              <div className="parallax absolute bottom-[2%] left-[9%] aspect-square w-[82%] rounded-full bg-terracotta [--shift:-16px]" />
             </div>
             {portrait ? (
               <img
@@ -99,7 +130,7 @@ function Hero({ content }: { content: SiteContent }) {
                 width={1920}
                 height={1907}
                 fetchPriority="high"
-                className="absolute inset-0 size-full object-contain object-bottom"
+                className="parallax-x absolute inset-0 size-full object-contain object-bottom [--shift:9px]"
               />
             ) : (
               <div className="absolute inset-x-[22%] bottom-0 flex aspect-[3/4] flex-col items-center justify-center gap-3 border border-dashed border-foreground/40 bg-background/80 text-center">
@@ -211,102 +242,158 @@ export function ProjectCover({ project, index }: { project: Project; index: numb
 
 function Work({ content, onOpenProject }: Pick<Props, "content" | "onOpenProject">) {
   const { projects } = content;
+  const groups = CATEGORIES.map((category) => ({
+    category,
+    items: projects.filter((project) => project.category === category),
+  }));
+  const [chosen, setChosen] = useState<Category | null>(null);
+  const active =
+    groups.find((group) => group.category === chosen) ??
+    groups.find((group) => group.items.length > 0) ??
+    groups[0];
+  const shown = active?.items ?? [];
+
   return (
     <section id="work" className="shell py-16 sm:py-20">
-      <SectionHeading top="Featured" bottom="Projects">
-        Case studies, product teardowns, and builds. Each one opens to a short overview and its
-        deck.
-      </SectionHeading>
+      <div data-reveal="">
+        <SectionHeading top="Featured" bottom="Projects">
+          Case studies, product teardowns, and builds. Each one opens to a short overview and its
+          deck.
+        </SectionHeading>
+      </div>
 
-      {projects.length === 0 ? (
-        <p className="mt-10 border border-dashed p-10 text-center text-sm text-muted-foreground">
-          Projects are on their way. Check back soon.
-        </p>
-      ) : (
-        <ul
-          className={`mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 ${projects.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
-        >
-          {projects.map((project, index) => {
-            const body = (
-              <>
-                <div className="overflow-hidden">
-                  <div className="transition-transform duration-500 group-hover:scale-[1.03]">
-                    <ProjectCover project={project} index={index} />
+      <div
+        role="tablist"
+        aria-label="Project type"
+        data-reveal=""
+        className="mt-10 flex flex-wrap gap-x-8 gap-y-1 border-b"
+      >
+        {groups.map((group) => {
+          const selected = group.category === active?.category;
+          return (
+            <button
+              key={group.category}
+              type="button"
+              role="tab"
+              id={`tab-${group.category}`}
+              aria-selected={selected}
+              aria-controls="work-panel"
+              onClick={() => setChosen(group.category)}
+              className={`label-mono relative -mb-px flex items-center gap-2 border-b-2 py-3 text-[0.75rem] transition-colors ${selected ? "border-terracotta text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+            >
+              {CATEGORY_TABS[group.category]}
+              <span className={selected ? "text-terracotta-ink" : ""}>
+                {String(group.items.length).padStart(2, "0")}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        id="work-panel"
+        role="tabpanel"
+        aria-labelledby={`tab-${active?.category ?? ""}`}
+        key={active?.category}
+        className="animate-rise"
+      >
+        {shown.length === 0 ? (
+          <p className="mt-10 border border-dashed p-10 text-center text-sm text-muted-foreground">
+            {projects.length === 0
+              ? "Projects are on their way. Check back soon."
+              : `No ${CATEGORY_TABS[active?.category ?? "Case Study"].toLowerCase()} here yet.`}
+          </p>
+        ) : (
+          <ul
+            className={`mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 ${shown.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+          >
+            {shown.map((project, index) => {
+              const body = (
+                <>
+                  <div className="overflow-hidden">
+                    <div className="transition-transform duration-500 group-hover:scale-[1.03]">
+                      <ProjectCover project={project} index={index} />
+                    </div>
                   </div>
-                </div>
-                <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4">
-                  <span className="font-serif text-4xl leading-none text-terracotta-ink">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-semibold decoration-terracotta underline-offset-4 group-hover:underline">
-                      {project.title || "Untitled project"}
-                    </h3>
-                    <p className="label-mono mt-1 text-muted-foreground">
-                      {project.category}
-                      {project.date ? ` · ${project.date}` : ""}
-                      {project.sample ? " · Sample" : ""}
+                  <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4">
+                    <span className="font-serif text-4xl leading-none text-terracotta-ink">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-semibold decoration-terracotta underline-offset-4 group-hover:underline">
+                        {project.title || "Untitled project"}
+                      </h3>
+                      <p className="label-mono mt-1 text-muted-foreground">
+                        {project.category}
+                        {project.date ? ` · ${project.date}` : ""}
+                        {project.sample ? " · Sample" : ""}
+                      </p>
+                    </div>
+                  </div>
+                  {project.description && (
+                    <p className="mt-3 text-sm leading-relaxed text-foreground/80">
+                      {project.description}
                     </p>
-                  </div>
-                </div>
-                {project.description && (
-                  <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-                    {project.description}
-                  </p>
-                )}
-                {(project.role || project.tools) && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {[project.role, project.tools].filter(Boolean).join(" · ")}
-                  </p>
-                )}
-              </>
-            );
-            const prototype = safeHref(project.prototypeUrl);
-            const deck = safeHref(project.deckUrl);
-            return (
-              <li key={project.id} className="flex flex-col">
-                {onOpenProject ? (
-                  <button
-                    type="button"
-                    className="group block text-left"
-                    onClick={() => onOpenProject(project)}
-                  >
-                    {body}
-                  </button>
-                ) : (
-                  <Link to="/work/$slug" params={{ slug: project.slug }} className="group block">
-                    {body}
-                  </Link>
-                )}
-                {(deck || prototype) && (
-                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-                    {deck && (
-                      <a
-                        href={deck}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="label-mono inline-flex items-center gap-1.5 hover:text-terracotta-ink"
-                      >
-                        <FileText className="size-3.5" /> Deck (PDF)
-                      </a>
-                    )}
-                    {prototype && (
-                      <a
-                        href={prototype}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="label-mono inline-flex items-center gap-1.5 hover:text-terracotta-ink"
-                      >
-                        <ArrowUpRight className="size-3.5" /> Try it
-                      </a>
-                    )}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                  )}
+                  {(project.role || project.tools) && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      {[project.role, project.tools].filter(Boolean).join(" · ")}
+                    </p>
+                  )}
+                </>
+              );
+              const prototype = safeHref(project.prototypeUrl);
+              const deck = safeHref(project.deckUrl);
+              return (
+                <li
+                  key={project.id}
+                  className="flex flex-col"
+                  data-reveal=""
+                  style={{ transitionDelay: `${index * 80}ms` }}
+                >
+                  {onOpenProject ? (
+                    <button
+                      type="button"
+                      className="group block text-left"
+                      onClick={() => onOpenProject(project)}
+                    >
+                      {body}
+                    </button>
+                  ) : (
+                    <Link to="/work/$slug" params={{ slug: project.slug }} className="group block">
+                      {body}
+                    </Link>
+                  )}
+                  {(deck || prototype) && (
+                    <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                      {deck && (
+                        <a
+                          href={deck}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="label-mono inline-flex items-center gap-1.5 hover:text-terracotta-ink"
+                        >
+                          <FileText className="size-3.5" /> Deck (PDF)
+                        </a>
+                      )}
+                      {prototype && (
+                        <a
+                          href={prototype}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="label-mono inline-flex items-center gap-1.5 hover:text-terracotta-ink"
+                        >
+                          <ArrowUpRight className="size-3.5" /> Try it
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }
@@ -316,7 +403,9 @@ function Experience({ content }: { content: SiteContent }) {
   return (
     <section id="experience" className="shell">
       <div className="border-t py-16 sm:py-20">
-        <SectionHeading top="Professional" bottom="Experience" />
+        <div data-reveal="">
+          <SectionHeading top="Professional" bottom="Experience" />
+        </div>
         {experience.length === 0 ? (
           <p className="mt-10 border border-dashed p-10 text-center text-sm text-muted-foreground">
             Experience details will be added here soon.
@@ -326,6 +415,7 @@ function Experience({ content }: { content: SiteContent }) {
             {experience.map((entry) => (
               <li
                 key={entry.id}
+                data-reveal=""
                 className="grid gap-2 border-t py-7 first:border-t-0 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10"
               >
                 <p className="label-mono pt-1 text-muted-foreground">{entry.dates}</p>
@@ -368,7 +458,7 @@ function About({ content }: { content: SiteContent }) {
     <section id="about" className="shell">
       <div className={`grid gap-12 border-t py-16 sm:py-20 lg:gap-0 ${grid}`}>
         {showSkills && (
-          <div className="lg:pr-10">
+          <div className="lg:pr-10" data-reveal="">
             <h2 className="font-serif text-4xl leading-[1.02] uppercase sm:text-5xl">
               <span className="block">Skills &amp;</span>
               <span className="block text-terracotta-ink">Expertise</span>
@@ -388,7 +478,11 @@ function About({ content }: { content: SiteContent }) {
         )}
 
         {showPhilosophy && (
-          <figure className={`${showSkills ? "lg:border-l lg:pl-10" : ""} lg:pr-10`}>
+          <figure
+            data-reveal=""
+            style={{ transitionDelay: "120ms" }}
+            className={`${showSkills ? "lg:border-l lg:pl-10" : ""} lg:pr-10`}
+          >
             <span
               aria-hidden="true"
               className="block h-14 font-serif text-8xl leading-none text-terracotta"
@@ -405,7 +499,11 @@ function About({ content }: { content: SiteContent }) {
         )}
 
         {sections.about && (
-          <div className={columns > 1 ? "lg:border-l lg:pl-10" : "max-w-2xl"}>
+          <div
+            data-reveal=""
+            style={{ transitionDelay: "240ms" }}
+            className={columns > 1 ? "lg:border-l lg:pl-10" : "max-w-2xl"}
+          >
             <h2 className="label-mono text-terracotta-ink">About</h2>
             {about.body ? (
               <p className="mt-5 text-base leading-relaxed whitespace-pre-line text-foreground/85">
@@ -422,7 +520,7 @@ function About({ content }: { content: SiteContent }) {
 }
 
 export function contactLinks(content: SiteContent) {
-  const { email, linkedin, github } = content.contact;
+  const { email, phone, linkedin, github } = content.contact;
   const mail = email.trim();
   return [
     {
@@ -431,17 +529,22 @@ export function contactLinks(content: SiteContent) {
       href: mail ? safeHref(mail.startsWith("mailto:") ? mail : `mailto:${mail}`) : "",
       icon: Mail,
     },
+    { label: "Phone", text: phone.trim(), href: telHref(phone), icon: Phone },
     { label: "LinkedIn", text: linkedin.trim(), href: safeHref(linkedin), icon: Linkedin },
     { label: "GitHub", text: github.trim(), href: safeHref(github), icon: Github },
   ].filter((link) => link.href);
 }
 
-function Contact({ content }: { content: SiteContent }) {
+/** Web links open in a new tab; mail and phone links hand over to the visitor's own apps. */
+const linkTarget = (href: string) =>
+  /^https?:/i.test(href) ? { target: "_blank", rel: "noreferrer" } : {};
+
+function Contact({ content, preview }: { content: SiteContent; preview: boolean }) {
   const links = contactLinks(content);
   return (
     <section id="contact" className="shell">
       <div className="grid gap-10 border-t py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-        <div>
+        <div data-reveal="">
           <h2 className="font-serif text-4xl leading-[1.02] uppercase sm:text-5xl">
             <span className="block">Let’s start a</span>
             <span className="block text-terracotta-ink">Conversation</span>
@@ -450,33 +553,32 @@ function Contact({ content }: { content: SiteContent }) {
             {content.contact.note ||
               "Open to product roles and to conversations about problems worth solving."}
           </p>
-        </div>
-        {links.length === 0 ? (
-          <p className="self-center border border-dashed p-8 text-center text-sm text-muted-foreground">
-            Contact details will be added here soon.
-          </p>
-        ) : (
-          <ul className="self-center">
-            {links.map(({ label, text, href, icon: Icon }) => (
-              <li key={label} className="border-b first:border-t">
-                <a
-                  href={href}
-                  {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noreferrer" })}
-                  className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-5 transition-colors hover:text-terracotta-ink"
-                >
-                  <Icon className="size-4 text-terracotta-ink" aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="label-mono block text-muted-foreground">{label}</span>
-                    <span className="block truncate text-lg">
-                      {text.replace(/^(mailto:|https?:\/\/(www\.)?)/i, "")}
+          {links.length > 0 && (
+            <ul className="mt-8">
+              {links.map(({ label, text, href, icon: Icon }) => (
+                <li key={label} className="border-b first:border-t">
+                  <a
+                    href={href}
+                    {...linkTarget(href)}
+                    className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 py-4 transition-colors hover:text-terracotta-ink"
+                  >
+                    <Icon className="size-4 text-terracotta-ink" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="label-mono block text-muted-foreground">{label}</span>
+                      <span className="block truncate text-lg">
+                        {text.replace(/^(mailto:|https?:\/\/(www\.)?)/i, "")}
+                      </span>
                     </span>
-                  </span>
-                  <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
+                    <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div data-reveal="" style={{ transitionDelay: "120ms" }}>
+          <ContactForm preview={preview} />
+        </div>
       </div>
     </section>
   );
@@ -502,9 +604,7 @@ export function SiteFooter({ content }: { content: SiteContent }) {
               <li key={link.label}>
                 <a
                   href={link.href}
-                  {...(link.href.startsWith("mailto:")
-                    ? {}
-                    : { target: "_blank", rel: "noreferrer" })}
+                  {...linkTarget(link.href)}
                   className="label-mono hover:text-terracotta-ink"
                 >
                   {link.label}

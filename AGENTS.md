@@ -35,3 +35,5 @@ use the editor.
 - Stored content is always read through `parseContent`, and every link through `safeHref`. Why: content is owner-typed and must not break pages or carry unsafe links.
 - Owner access is the `admin` row in `user_roles`, claimed once via `claim_site_owner()`; writes are enforced by row-level security, not by the UI. Why: the editor route itself is public.
 - Uploaded files sit in the private `portfolio` bucket and reach visitors only through `/api/public/files/$`. Why: the workspace blocks public buckets.
+- Contact form messages are stored in `contact_messages` by the `sendContactMessage` server function, which then calls `notifyOwner`; the browser never writes that table. Why: visitors are anonymous and no email domain is set up.
+- Motion lives in `src/components/portfolio/effects.tsx` and `[data-reveal]`; content stays visible without scripts and all of it is off under reduced motion.

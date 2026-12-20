@@ -33,6 +33,7 @@ import {
 import { publishedContentQuery } from "@/lib/content.functions";
 
 import { FileField, LongTextField, TextField } from "./fields";
+import { Messages } from "./Messages";
 
 type SaveState = "saved" | "saving" | "unsaved" | "error";
 
@@ -304,6 +305,7 @@ export function Editor({ email }: { email: string }) {
             <TabsTrigger value="about">About &amp; skills</TabsTrigger>
             <TabsTrigger value="contact">Contact</TabsTrigger>
             <TabsTrigger value="sections">Show / hide</TabsTrigger>
+            <TabsTrigger value="messages">Messages</TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="mt-6 grid gap-5">
@@ -675,6 +677,13 @@ export function Editor({ email }: { email: string }) {
               onChange={(email) => setContact({ email })}
             />
             <TextField
+              label="Phone number"
+              type="tel"
+              placeholder="+91 …"
+              value={draft.contact.phone}
+              onChange={(phone) => setContact({ phone })}
+            />
+            <TextField
               label="LinkedIn link"
               type="url"
               placeholder="https://linkedin.com/in/…"
@@ -712,6 +721,9 @@ export function Editor({ email }: { email: string }) {
                 />
               </div>
             ))}
+          </TabsContent>
+          <TabsContent value="messages" className="mt-6">
+            <Messages />
           </TabsContent>
         </Tabs>
       </div>

@@ -1,8 +1,15 @@
 import { z } from "zod";
 
 import portraitAsset from "@/assets/atandrit-portrait.webp.asset.json";
+import resumeAsset from "@/assets/resume.pdf.asset.json";
 
 export const CATEGORIES = ["Case Study", "Teardown", "Build / MVP"] as const;
+/** The tab each category is shown under on the homepage. */
+export const CATEGORY_TABS: Record<(typeof CATEGORIES)[number], string> = {
+  "Case Study": "Case Studies",
+  Teardown: "Teardowns",
+  "Build / MVP": "Builds & MVPs",
+};
 export type Category = (typeof CATEGORIES)[number];
 
 const text = z.string().catch("");
@@ -63,7 +70,7 @@ export const contentSchema = z.object({
   about: section({ body: text }),
   skills: z.array(z.string()).catch([]),
   philosophy: text,
-  contact: section({ email: text, linkedin: text, github: text, note: text }),
+  contact: section({ email: text, phone: text, linkedin: text, github: text, note: text }),
   footer: section({ closing: text }),
 });
 
@@ -97,7 +104,7 @@ export const DEFAULT_CONTENT: SiteContent = withUniqueSlugs({
   personal: {
     firstName: "Atandrit",
     lastName: "Chatterjee",
-    monogram: "A . C",
+    monogram: "A.C.",
     helloLabel: "Hello, I’m",
     positioning: "Engineer by experience. Product thinker by curiosity.",
     intro:
@@ -106,7 +113,7 @@ export const DEFAULT_CONTENT: SiteContent = withUniqueSlugs({
     showAvailability: true,
     portraitUrl: portraitAsset.url,
     portraitAlt: "Portrait of Atandrit Chatterjee, seated with his hands clasped",
-    resumeUrl: "",
+    resumeUrl: resumeAsset.url,
   },
   sections: {
     work: true,
@@ -129,14 +136,34 @@ export const DEFAULT_CONTENT: SiteContent = withUniqueSlugs({
       "Teardown",
       "Sample entry. Replace with the product you took apart and the question you were trying to answer.",
     ),
-    sampleProject(
-      "sample-build",
-      "Build or MVP title",
-      "Build / MVP",
-      "Sample entry. Replace with what you built, who it is for, and a link to try it.",
-    ),
+    {
+      id: "clearance",
+      slug: "",
+      title: "Clearance",
+      category: "Build / MVP",
+      description:
+        "A permission-aware company knowledge assistant. It answers questions about company documents and retrieves only what each person is allowed to see.",
+      date: "",
+      role: "Built and deployed",
+      tools: "Python, FastAPI, retrieval pipeline",
+      coverUrl: "",
+      deckUrl: "",
+      prototypeUrl: "https://clearance-theta-three.vercel.app/",
+      overview:
+        "Clearance answers questions about company documents using a Python/FastAPI backend and a retrieval pipeline.\n\nAccess rules based on user identity, department and document grants mean the assistant retrieves only information the user is permitted to see. Answer citations are checked against the retrieved documents, and the assistant abstains when the available evidence does not support an answer.",
+      sample: false,
+    },
   ],
-  experience: [],
+  experience: [
+    {
+      id: "amdocs",
+      role: "Associate Software Engineer",
+      organization: "Amdocs · Pune, India",
+      dates: "11/2024 — 07/2026",
+      description:
+        "Built and maintained Java backend modules and batch-processing pipelines for international telecom accounts, integrating external systems through REST APIs.\nServed as the technical focal point for modules across accounts, working with client and business teams to troubleshoot issues and demonstrate features, and supported on-call deployments.",
+    },
+  ],
   about: {
     body: "My background is in engineering, and I’m moving toward product management. I’m most interested in the questions that come before the build: who something is for, what problem it solves, and why that problem matters.",
   },
@@ -152,7 +179,13 @@ export const DEFAULT_CONTENT: SiteContent = withUniqueSlugs({
   ],
   philosophy:
     "Good products begin with understanding the problem, the people experiencing it, and the context around it.",
-  contact: { email: "", linkedin: "", github: "", note: "" },
+  contact: {
+    email: "atandrit04chatterjee@gmail.com",
+    phone: "+91 9506411839",
+    linkedin: "https://linkedin.com/in/atandrit-chatterjee",
+    github: "https://github.com/atandritC",
+    note: "",
+  },
   footer: { closing: "Thanks for stopping by." },
 });
 
@@ -217,4 +250,12 @@ export function downloadHref(url: string): string {
 
 export function fullName(content: SiteContent): string {
   return [content.personal.firstName, content.personal.lastName].filter(Boolean).join(" ");
+}
+
+/** A phone number as a dialable link: digits with an optional leading +. Empty when not a number. */
+export function telHref(value: string): string {
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length < 6 || digits.length > 15) return "";
+  return `tel:${trimmed.startsWith("+") ? "+" : ""}${digits}`;
 }
