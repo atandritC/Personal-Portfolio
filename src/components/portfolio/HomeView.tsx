@@ -223,7 +223,9 @@ function Work({ content, onOpenProject }: Pick<Props, "content" | "onOpenProject
           Projects are on their way. Check back soon.
         </p>
       ) : (
-        <ul className={`mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 ${projects.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+        <ul
+          className={`mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 ${projects.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}
+        >
           {projects.map((project, index) => {
             const body = (
               <>

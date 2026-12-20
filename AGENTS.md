@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All site copy lives in one content document (`src/lib/content.ts` schema) stored as `draft` and `published` rows in `site_content`; pages render from it and never hard-code copy. Why: the owner edits everything from `/edit`.
+- Stored content is always read through `parseContent`, and every link through `safeHref`. Why: content is owner-typed and must not break pages or carry unsafe links.
+- Owner access is the `admin` row in `user_roles`, claimed once via `claim_site_owner()`; writes are enforced by row-level security, not by the UI. Why: the editor route itself is public.
+- Uploaded files sit in the private `portfolio` bucket and reach visitors only through `/api/public/files/$`. Why: the workspace blocks public buckets.
