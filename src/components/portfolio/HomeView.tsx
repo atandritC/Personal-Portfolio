@@ -196,7 +196,7 @@ function SectionHeading({
 }) {
   return (
     <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-end md:gap-10">
-      <h2 className="font-serif text-4xl leading-[1.02] uppercase sm:text-5xl">
+      <h2 className="heading-zoom font-serif text-4xl leading-[1.02] uppercase sm:text-5xl">
         <span className="block">{top}</span>
         <span className="block text-terracotta-ink">{bottom}</span>
       </h2>
@@ -256,10 +256,7 @@ function Work({ content, onOpenProject }: Pick<Props, "content" | "onOpenProject
   return (
     <section id="work" className="shell py-16 sm:py-20">
       <div data-reveal="">
-        <SectionHeading top="Featured" bottom="Projects">
-          Case studies, product teardowns, and builds. Each one opens to a short overview and its
-          deck.
-        </SectionHeading>
+        <SectionHeading top="Featured" bottom="Projects" />
       </div>
 
       <div
@@ -459,7 +456,7 @@ function About({ content }: { content: SiteContent }) {
       <div className={`grid gap-12 border-t py-16 sm:py-20 lg:gap-0 ${grid}`}>
         {showSkills && (
           <div className="lg:pr-10" data-reveal="">
-            <h2 className="font-serif text-4xl leading-[1.02] uppercase sm:text-5xl">
+            <h2 className="heading-zoom font-serif text-4xl leading-[1.02] uppercase sm:text-5xl">
               <span className="block">Skills &amp;</span>
               <span className="block text-terracotta-ink">Expertise</span>
             </h2>
@@ -545,7 +542,7 @@ function Contact({ content, preview }: { content: SiteContent; preview: boolean 
     <section id="contact" className="shell">
       <div className="grid gap-10 border-t py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
         <div data-reveal="">
-          <h2 className="font-serif text-4xl leading-[1.02] uppercase sm:text-5xl">
+          <h2 className="heading-zoom font-serif text-4xl leading-[1.02] uppercase sm:text-5xl">
             <span className="block">Let’s start a</span>
             <span className="block text-terracotta-ink">Conversation</span>
           </h2>

@@ -271,7 +271,23 @@
   transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+@utility heading-zoom {
+  width: fit-content;
+  transform-origin: left center;
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  &:hover {
+    transform: scale(0.94);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .heading-zoom {
+    transition: none;
+    &:hover {
+      transform: none;
+    }
+  }
+
   html {
     scroll-behavior: auto;
   }
