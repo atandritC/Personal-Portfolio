@@ -464,10 +464,14 @@ function About({ content }: { content: SiteContent }) {
               {skills.map((skill, index) => (
                 <li
                   key={`${skill}-${index}`}
-                  className="label-mono grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 border-b py-3 first:border-t"
+                  className="group label-mono grid cursor-default grid-cols-[auto_minmax(0,1fr)] items-center gap-4 border-b py-3 transition-colors duration-300 first:border-t hover:border-b-terracotta hover:bg-foreground/5"
                 >
-                  <span className="text-terracotta-ink">{String(index + 1).padStart(2, "0")}</span>
-                  <span>{skill}</span>
+                  <span className="text-terracotta-ink transition-transform duration-300 motion-safe:group-hover:translate-x-2">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="transition-[translate,color] duration-300 group-hover:text-terracotta-ink motion-safe:group-hover:translate-x-3">
+                    {skill}
+                  </span>
                 </li>
               ))}
             </ul>
