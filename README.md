@@ -1,3 +1,9 @@
+<div align="center">
+
+<img src="docs/portfolio-banner.svg" alt="Personal portfolio banner" width="100%" />
+
+</div>
+
 # Personal Portfolio
 
 A configurable portfolio application with project pages, a résumé viewer, an owner editor, and a contact form. Site content starts empty so the owner can add their own information through the editor.
