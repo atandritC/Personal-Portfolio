@@ -83,13 +83,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Atandrit Chatterjee — Portfolio" },
+      { title: "Atandrit Chatterjee - Portfolio" },
       {
         name: "description",
         content: "Engineer by experience. Product thinker by curiosity.",
       },
       { name: "author", content: "Atandrit Chatterjee" },
-      { property: "og:title", content: "Atandrit Chatterjee — Portfolio" },
+      { property: "og:title", content: "Atandrit Chatterjee - Portfolio" },
       {
         property: "og:description",
         content: "Engineer by experience. Product thinker by curiosity.",

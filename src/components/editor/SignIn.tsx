@@ -62,7 +62,7 @@ export function SignIn() {
       redirect_uri: `${window.location.origin}/edit`,
     });
     if (result.error) {
-      toast.error("Sign-in didn’t complete. Please try again.");
+      toast.error("Sign-in didn’t complete. Only the site’s owner can sign in here.");
       setBusy(false);
       return;
     }
@@ -74,8 +74,8 @@ export function SignIn() {
     <Frame>
       <h1 className="mt-6 font-serif text-4xl">Sign in to edit your site</h1>
       <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Only the site’s owner can change it. The first account to sign in here becomes the owner,
-        and no one else can edit after that.
+        Only the site’s owner can sign in and change it. New accounts can’t be created here, so
+        sign in with the owner’s account.
       </p>
       <div className="mt-8 grid gap-3">
         <Button
