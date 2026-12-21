@@ -8,10 +8,10 @@ import { useOwner } from "@/hooks/use-owner";
 export const Route = createFileRoute("/edit")({
   head: () => ({
     meta: [
-      { title: "Edit site — Atandrit Chatterjee" },
+      { title: "Edit site — Portfolio" },
       { name: "description", content: "Owner-only editor for this portfolio." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Edit site — Atandrit Chatterjee" },
+      { property: "og:title", content: "Edit site — Portfolio" },
       { property: "og:description", content: "Owner-only editor for this portfolio." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

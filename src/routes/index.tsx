@@ -10,10 +10,10 @@ import { publishedContentQuery } from "@/lib/content.functions";
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(publishedContentQuery),
   head: ({ loaderData }) => {
-    const name = loaderData ? fullName(loaderData) : "Atandrit Chatterjee";
+    const name = loaderData ? fullName(loaderData) : "Portfolio";
     const title = `${name} - Portfolio`;
     const description =
-      loaderData?.personal.positioning || "Engineer by experience. Product thinker by curiosity.";
+      loaderData?.personal.positioning || "A personal portfolio.";
     return {
       meta: [
         { title },

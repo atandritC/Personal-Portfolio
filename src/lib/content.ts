@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-import portraitAsset from "@/assets/atandrit-portrait.webp.asset.json";
-import resumeAsset from "@/assets/resume.pdf.asset.json";
-
 export const CATEGORIES = ["Case Study", "Teardown", "Build / MVP"] as const;
 /** The tab each category is shown under on the homepage. */
 export const CATEGORY_TABS: Record<(typeof CATEGORIES)[number], string> = {
@@ -78,42 +75,20 @@ export type SiteContent = z.infer<typeof contentSchema>;
 export type Project = SiteContent["projects"][number];
 export type ExperienceEntry = SiteContent["experience"][number];
 
-const sampleProject = (
-  id: string,
-  title: string,
-  category: Category,
-  description: string,
-): Project => ({
-  id,
-  slug: "",
-  title,
-  category,
-  description,
-  date: "",
-  role: "",
-  tools: "",
-  coverUrl: "",
-  deckUrl: "",
-  prototypeUrl: "",
-  overview: "",
-  sample: true,
-});
-
 /** What the site shows before the owner has published anything. */
 export const DEFAULT_CONTENT: SiteContent = withUniqueSlugs({
   personal: {
-    firstName: "Atandrit",
-    lastName: "Chatterjee",
-    monogram: "A.C.",
+    firstName: "",
+    lastName: "",
+    monogram: "",
     helloLabel: "Hello, I’m",
-    positioning: "Engineer by experience. Product thinker by curiosity.",
-    intro:
-      "I like getting close to problems, understanding why they exist, and turning that understanding into useful products.",
-    availability: "Open to opportunities",
-    showAvailability: true,
-    portraitUrl: portraitAsset.url,
-    portraitAlt: "Portrait of Atandrit Chatterjee, seated with his hands clasped",
-    resumeUrl: resumeAsset.url,
+    positioning: "",
+    intro: "",
+    availability: "",
+    showAvailability: false,
+    portraitUrl: "",
+    portraitAlt: "",
+    resumeUrl: "",
   },
   sections: {
     work: true,
@@ -123,69 +98,12 @@ export const DEFAULT_CONTENT: SiteContent = withUniqueSlugs({
     philosophy: true,
     contact: true,
   },
-  projects: [
-    sampleProject(
-      "sample-case-study",
-      "Case study title",
-      "Case Study",
-      "Sample entry. Replace with a one-line summary of the problem you explored and how you approached it.",
-    ),
-    sampleProject(
-      "sample-teardown",
-      "Product teardown title",
-      "Teardown",
-      "Sample entry. Replace with the product you took apart and the question you were trying to answer.",
-    ),
-    {
-      id: "clearance",
-      slug: "",
-      title: "Clearance",
-      category: "Build / MVP",
-      description:
-        "A permission-aware company knowledge assistant. It answers questions about company documents and retrieves only what each person is allowed to see.",
-      date: "",
-      role: "Built and deployed",
-      tools: "Python, FastAPI, retrieval pipeline",
-      coverUrl: "",
-      deckUrl: "",
-      prototypeUrl: "https://clearance-theta-three.vercel.app/",
-      overview:
-        "Clearance answers questions about company documents using a Python/FastAPI backend and a retrieval pipeline.\n\nAccess rules based on user identity, department and document grants mean the assistant retrieves only information the user is permitted to see. Answer citations are checked against the retrieved documents, and the assistant abstains when the available evidence does not support an answer.",
-      sample: false,
-    },
-  ],
-  experience: [
-    {
-      id: "amdocs",
-      role: "Associate Software Engineer",
-      organization: "Amdocs · Pune, India",
-      dates: "11/2024 — 07/2026",
-      description:
-        "Built and maintained Java backend modules and batch-processing pipelines for international telecom accounts, integrating external systems through REST APIs.\nServed as the technical focal point for modules across accounts, working with client and business teams to troubleshoot issues and demonstrate features, and supported on-call deployments.",
-    },
-  ],
-  about: {
-    body: "My background is in engineering, and I’m moving toward product management. I’m most interested in the questions that come before the build: who something is for, what problem it solves, and why that problem matters.",
-  },
-  skills: [
-    "Product discovery",
-    "User research",
-    "Problem framing",
-    "Product strategy",
-    "Prioritization",
-    "Metrics and analytics",
-    "Product execution",
-    "Prototyping and MVP development",
-  ],
-  philosophy:
-    "Good products begin with understanding the problem, the people experiencing it, and the context around it.",
-  contact: {
-    email: "atandrit04chatterjee@gmail.com",
-    phone: "+91 9506411839",
-    linkedin: "https://linkedin.com/in/atandrit-chatterjee",
-    github: "https://github.com/atandritC",
-    note: "",
-  },
+  projects: [],
+  experience: [],
+  about: { body: "" },
+  skills: [],
+  philosophy: "",
+  contact: { email: "", phone: "", linkedin: "", github: "", note: "" },
   footer: { closing: "Thanks for stopping by." },
 });
 

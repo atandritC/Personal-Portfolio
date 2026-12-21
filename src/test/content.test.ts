@@ -11,18 +11,13 @@ import {
 } from "@/lib/content";
 
 describe("site content", () => {
-  it("shows the monogram as A.C.", () => {
-    expect(DEFAULT_CONTENT.personal.monogram).toBe("A.C.");
-  });
-
   it("turns a phone number into a dialable link and ignores non-numbers", () => {
-    expect(telHref("+91 9506411839")).toBe("tel:+919506411839");
+    expect(telHref("+1 202 555 0147")).toBe("tel:+12025550147");
     expect(telHref("call me")).toBe("");
   });
 
   it("gives projects with the same title different web addresses", () => {
-    const [first] = DEFAULT_CONTENT.projects;
-    if (!first) throw new Error("expected a default project");
+    const first = { id: "sample", slug: "", title: "Case study title", category: "Case Study" as const, description: "", date: "", role: "", tools: "", coverUrl: "", deckUrl: "", prototypeUrl: "", overview: "", sample: true };
     const twin = { ...first, id: "twin" };
     const blank = { ...first, id: "blank", title: "" };
     const slugs = withUniqueSlugs({
