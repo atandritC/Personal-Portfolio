@@ -24,6 +24,7 @@ import {
 } from "@/lib/content";
 
 import { ContactForm } from "./ContactForm";
+import { DocumentPopup } from "./DocumentPopup";
 import { PointerTracker, ScrollProgress, usePointerParallax, useReveal } from "./effects";
 
 import { SiteHeader, Starburst } from "./SiteHeader";
@@ -104,14 +105,13 @@ function Hero({ content }: { content: SiteContent }) {
               </a>
             )}
             {resume ? (
-              <a
+              <DocumentPopup
                 href={resume}
-                target="_blank"
-                rel="noreferrer"
+                title={`${fullName(content)} — Résumé`}
                 className="label-mono inline-flex items-center gap-2 border-b border-foreground pb-1 transition-colors hover:border-terracotta hover:text-terracotta-ink"
               >
                 View résumé <ArrowUpRight className="size-3.5" />
-              </a>
+              </DocumentPopup>
             ) : (
               <span className="label-mono text-muted-foreground">Résumé coming soon</span>
             )}
@@ -364,14 +364,13 @@ function Work({ content, onOpenProject }: Pick<Props, "content" | "onOpenProject
                   {(deck || prototype) && (
                     <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
                       {deck && (
-                        <a
+                        <DocumentPopup
                           href={deck}
-                          target="_blank"
-                          rel="noreferrer"
+                          title={`${project.title || "Project"} — Deck`}
                           className="label-mono inline-flex items-center gap-1.5 hover:text-terracotta-ink"
                         >
                           <FileText className="size-3.5" /> Deck (PDF)
-                        </a>
+                        </DocumentPopup>
                       )}
                       {prototype && (
                         <a

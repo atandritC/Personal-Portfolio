@@ -242,6 +242,11 @@ export function uploadedFileUrl(path: string): string {
   return `${FILES_PREFIX}${path}`;
 }
 
+/** Files served by this site can be shown in the pop-up viewer; other websites may refuse. */
+export function opensInPopup(href: string): boolean {
+  return href.startsWith("/") && !href.startsWith("//");
+}
+
 /** A link that saves the file instead of opening it, for files stored with the site. */
 export function downloadHref(url: string): string {
   const href = safeHref(url);

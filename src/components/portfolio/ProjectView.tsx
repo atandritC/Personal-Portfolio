@@ -1,8 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, Download, FileText } from "lucide-react";
 
-import { downloadHref, safeHref, type Project, type SiteContent } from "@/lib/content";
+import {
+  downloadHref,
+  opensInPopup,
+  safeHref,
+  type Project,
+  type SiteContent,
+} from "@/lib/content";
 
+import { DocumentPopup } from "./DocumentPopup";
 import { ProjectCover, SiteFooter } from "./HomeView";
 import { SiteHeader } from "./SiteHeader";
 
@@ -80,8 +87,8 @@ export function ProjectView({ content, project, preview = false, onBack }: Props
                 {deck && (
                   <a
                     href={downloadHref(project.deckUrl)}
-                    target="_blank"
-                    rel="noreferrer"
+                    download
+                    {...(opensInPopup(deck) ? {} : { target: "_blank", rel: "noreferrer" })}
                     className="label-mono inline-flex h-12 items-center gap-3 border border-foreground px-6 transition-colors hover:border-terracotta hover:text-terracotta-ink"
                   >
                     Download deck <Download className="size-4" />
@@ -120,14 +127,13 @@ export function ProjectView({ content, project, preview = false, onBack }: Props
               />
               <p className="mt-3 text-sm text-muted-foreground">
                 Deck not showing?{" "}
-                <a
+                <DocumentPopup
                   href={deck}
-                  target="_blank"
-                  rel="noreferrer"
+                  title={`${project.title || "Project"} — Deck`}
                   className="underline underline-offset-4 hover:text-terracotta-ink"
                 >
-                  Open the PDF in a new tab
-                </a>
+                  Open it in a larger view
+                </DocumentPopup>
                 .
               </p>
             </>

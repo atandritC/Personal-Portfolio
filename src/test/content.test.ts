@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_CONTENT, parseContent, safeHref, telHref, withUniqueSlugs } from "@/lib/content";
+import {
+  DEFAULT_CONTENT,
+  downloadHref,
+  opensInPopup,
+  parseContent,
+  safeHref,
+  telHref,
+  withUniqueSlugs,
+} from "@/lib/content";
 
 describe("site content", () => {
   it("shows the monogram as A.C.", () => {
@@ -43,5 +51,13 @@ describe("site content", () => {
       "/api/public/files/uploads/deck.pdf",
     );
     expect(safeHref("//evil.example")).toBe("");
+  });
+
+  it("opens the site's own files in the pop-up and other websites in a new tab", () => {
+    expect(opensInPopup("/api/public/files/uploads/deck.pdf")).toBe(true);
+    expect(opensInPopup("https://example.com/deck.pdf")).toBe(false);
+    expect(downloadHref("/api/public/files/uploads/deck.pdf")).toBe(
+      "/api/public/files/uploads/deck.pdf?download=1",
+    );
   });
 });
